@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { armarBento } from '../lib/bento';
+import TarjetaVideo from './TarjetaVideo.astro';
+
+interface Props {
+  videos: CollectionEntry<'clientes'>['data']['videos'];
+}
+const { videos } = Astro.props;
+
+const angosta = armarBento(videos, 2);
+const ancha = armarBento(videos, 4);
+// El HTML sigue el orden visual de escritorio; en móvil se ajusta con `order`.
+const tarjetas = ancha.map((c4, o4) => {
+  const o2 = angosta.findIndex((c) => c.indice === c4.indice);
+  const c2 = angosta[o2];
+  return {
+    video: videos[c4.indice],
+    estilo: `--c4:${c4.col};--f4:${c4.fila};--w4:${c4.ancho};--h4:${c4.alto};--o4:${o4};--c2:${c2.col};--f2:${c2.fila};--w2:${c2.ancho};--h2:${c2.alto};--o2:${o2}`,
+  };
+});
+---
+
+<div class="bento-marco">
+  <ul class="bento">
+    {
+      tarjetas.map(({ video, estilo }) => (
+        <li style={estilo}>
+          <TarjetaVideo {...video} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  // En móvil el orden visual puede diferir: se reordena el HTML para que el teclado lo siga.
+  const angosta = matchMedia('(width < 48rem)');
+  const ordenar = () => {
+    const propiedad = angosta.matches ? '--o2' : '--o4';
+    for (const lista of document.querySelectorAll('.bento')) {
+      const items = [...lista.children] as HTMLElement[];
+      items.sort((a, b) => Number(a.style.getPropertyValue(propiedad)) - Number(b.style.getPropertyValue(propiedad)));
+      lista.append(...items);
+    }
+  };
+  angosta.addEventListener('change', ordenar);
+  ordenar();
+</script>

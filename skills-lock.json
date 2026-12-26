@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "caveman": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "91feba57786a35c2b397ce060ed9075f0179b447",
+      "computedHash": "b6f6c042e68fab614d2a55f8a546eff6ee94cf3e577c29f1c075621c10260402",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

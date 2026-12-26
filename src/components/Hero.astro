@@ -1,0 +1,113 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icono from './Icono.astro';
+
+interface Props {
+  sitio: CollectionEntry<'sitio'>['data'];
+}
+const { nombre, subtitulo, instagram, gmail, whatsappNumero, whatsappMensaje, heroVideo, heroPoster } =
+  Astro.props.sitio;
+
+const whatsapp = `https://wa.me/${whatsappNumero}${whatsappMensaje ? `?text=${encodeURIComponent(whatsappMensaje)}` : ''}`;
+const redondo =
+  'inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-texto/40 transition-colors hover:bg-texto hover:text-fondo';
+---
+
+<header class="relative flex min-h-svh items-center justify-center overflow-hidden px-2 py-10">
+  {
+    heroVideo && (
+      <>
+        <video
+          id="hero-video"
+          class="absolute inset-0 size-full object-cover"
+          src={heroVideo}
+          poster={heroPoster}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        />
+        <div class="absolute inset-0 bg-black/60" />
+      </>
+    )
+  }
+
+  <div class="relative flex flex-col items-center text-center">
+    <h1 class="text-4xl font-extrabold uppercase sm:text-6xl lg:text-8xl">{nombre}</h1>
+    <p class="mt-2 text-lg sm:text-2xl">{subtitulo}</p>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-1 sm:gap-2">
+      {
+        instagram && (
+          <a class={redondo} href={instagram} target="_blank" rel="noopener" aria-label="Instagram">
+            <Icono nombre="instagram" />
+          </a>
+        )
+      }
+      {
+        gmail && (
+          <a class={redondo} href={`mailto:${gmail}`} aria-label={`Escribir a ${gmail}`}>
+            <Icono nombre="gmail" />
+          </a>
+        )
+      }
+      <a
+        class="inline-flex h-6 items-center gap-1 rounded-full bg-accion px-2 sm:px-3 font-bold text-fondo transition-colors hover:bg-texto"
+        href={whatsapp}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icono nombre="whatsapp" />
+        Trabaja conmigo
+      </a>
+    </div>
+  </div>
+
+  {
+    heroVideo && (
+      <button id="hero-pausa" type="button" class={`absolute right-3 bottom-3 ${redondo}`} aria-label="Reproducir video de fondo">
+        <span data-icono="play">
+          <Icono nombre="play" />
+        </span>
+        <span data-icono="pausa" hidden>
+          <Icono nombre="pausa" />
+        </span>
+      </button>
+    )
+  }
+</header>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('#hero-video');
+  const boton = document.querySelector<HTMLButtonElement>('#hero-pausa');
+
+  if (video && boton) {
+    // Con movimiento reducido arranca detenido; el botón permite reproducirlo igual.
+    let quiere = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = true;
+
+    const actualizar = () => {
+      if (quiere && visible) video.play().catch(() => {});
+      else video.pause();
+    };
+    const pintar = () => {
+      const andando = !video.paused;
+      boton.querySelector<HTMLElement>('[data-icono="play"]')!.hidden = andando;
+      boton.querySelector<HTMLElement>('[data-icono="pausa"]')!.hidden = !andando;
+      boton.setAttribute('aria-label', `${andando ? 'Pausar' : 'Reproducir'} video de fondo`);
+    };
+
+    video.muted = true;
+    video.addEventListener('play', pintar);
+    video.addEventListener('pause', pintar);
+    boton.addEventListener('click', () => {
+      quiere = video.paused;
+      actualizar();
+    });
+    new IntersectionObserver(([entrada]) => {
+      visible = entrada.isIntersecting;
+      actualizar();
+    }).observe(video);
+  }
+</script>

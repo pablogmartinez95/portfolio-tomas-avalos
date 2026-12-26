@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  /* 8 puntos: cada paso entero de Tailwind es un múltiplo de 8px. */
+  --spacing: 8px;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+
+  /* Interlineados en múltiplos de 8. */
+  --text-base: 1rem;
+  --text-base--line-height: 24px;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 32px;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 32px;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 48px;
+  --text-6xl: 4rem;
+  --text-6xl--line-height: 72px;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 104px;
+
+  --radius-lg: 8px;
+  --radius-2xl: 16px;
+
+  /* 60% fondo, 30% superficies y texto, 10% color. */
+  --color-fondo: #0e0e10;
+  --color-superficie: #1c1c20;
+  --color-borde: #2e2e34;
+  --color-texto: #f5f5f2;
+  --color-suave: #a8a8b0;
+  --color-accion: #ffd60a;
+}
+
+/* "static": se usan vía var(--color-<nombre>) armado desde el contenido, así que Tailwind no debe descartarlos. */
+@theme static {
+  --color-coral: #ff6b57;
+  --color-celeste: #4cc9ff;
+  --color-verde: #3ddc84;
+  --color-rosa: #ff7ac6;
+  --color-violeta: #a78bfa;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-fondo font-sans text-lg text-texto antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accion);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 125%;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Bento: las posiciones las calcula src/lib/bento.ts en el build. */
+@layer components {
+  .bento-marco {
+    container-type: inline-size;
+  }
+
+  .bento {
+    --columnas: 2;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    /* Celdas de proporción 8:9. */
+    grid-auto-rows: calc((100cqi - (var(--columnas) - 1) * 16px) / var(--columnas) * 1.125);
+  }
+
+  .bento > li {
+    grid-area: var(--f2) / var(--c2) / span var(--h2) / span var(--w2);
+    order: var(--o2);
+  }
+
+  @media (width >= 48rem) {
+    .bento {
+      --columnas: 4;
+    }
+
+    .bento > li {
+      grid-area: var(--f4) / var(--c4) / span var(--h4) / span var(--w4);
+      order: var(--o4);
+    }
+  }
+}

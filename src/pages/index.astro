@@ -1,0 +1,22 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Cliente from '../components/Cliente.astro';
+import Hero from '../components/Hero.astro';
+import ModalVideo from '../components/ModalVideo.astro';
+import Base from '../layouts/Base.astro';
+
+const sitio = await getEntry('sitio', 'sitio');
+if (!sitio) throw new Error('Falta src/data/sitio.yml');
+
+const clientes = (await getCollection('clientes')).sort(
+  (a, b) => a.data.orden - b.data.orden || a.data.nombre.localeCompare(b.data.nombre, 'es'),
+);
+---
+
+<Base titulo={`${sitio.data.nombre} | ${sitio.data.subtitulo}`} descripcion={`Portfolio de ${sitio.data.nombre}: clientes y videos editados.`}>
+  <Hero sitio={sitio.data} />
+  <main class="mx-auto flex max-w-6xl flex-col gap-12 px-3 py-12 lg:px-6">
+    {clientes.map((cliente) => <Cliente cliente={cliente} />)}
+  </main>
+  <ModalVideo />
+</Base>

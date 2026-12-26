@@ -1,0 +1,40 @@
+---
+import { analizarVideo, NOMBRE_PLATAFORMA } from '../lib/video';
+import Icono from './Icono.astro';
+
+interface Props {
+  titulo: string;
+  url: string;
+  formato: 'horizontal' | 'vertical';
+  portada?: string;
+}
+const { titulo, url, formato, portada } = Astro.props;
+const video = analizarVideo(url)!;
+const imagen = portada ?? video.miniatura;
+const plataforma = NOMBRE_PLATAFORMA[video.plataforma];
+---
+
+<a
+  class:list={[
+    'group relative flex size-full flex-col justify-end overflow-hidden rounded-2xl border-2 border-borde transition-colors hover:border-(--cliente)',
+    imagen ? 'bg-superficie' : 'bg-(--cliente) text-fondo',
+  ]}
+  href={url}
+  target="_blank"
+  rel="noopener"
+  data-embed={video.embed}
+  data-formato={formato}
+  data-plataforma={plataforma}
+  data-titulo={titulo}
+>
+  {imagen && <img class="absolute inset-0 size-full object-cover" src={imagen} alt="" loading="lazy" decoding="async" />}
+  <span
+    class="absolute top-1 right-1 inline-flex size-6 items-center justify-center rounded-full bg-fondo text-texto transition-colors group-hover:bg-(--cliente) group-hover:text-fondo"
+  >
+    <Icono nombre="play" />
+  </span>
+  <span class:list={['relative block p-2', imagen && 'bg-fondo/90']}>
+    <span class="line-clamp-2 text-base font-semibold">{titulo}</span>
+    <span class:list={['block text-base', imagen ? 'text-suave' : 'text-fondo']}>{plataforma}</span>
+  </span>
+</a>

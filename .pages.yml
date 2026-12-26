@@ -1,0 +1,111 @@
+# Formularios del panel (https://app.pagescms.org).
+media:
+  - name: portadas
+    label: Imágenes
+    input: public/uploads
+    output: /uploads
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 500KB
+  - name: videos
+    label: Video de portada
+    input: public/uploads/videos
+    output: /uploads/videos
+    extensions: [mp4]
+    rename: safe
+    maxsize: 10MB
+
+content:
+  - name: clientes
+    label: Clientes
+    type: collection
+    path: src/content/clientes
+    filename: '{primary}.md'
+    view:
+      fields: [nombre, orden]
+      primary: nombre
+      sort: [orden, nombre]
+      default:
+        sort: orden
+        order: asc
+    fields:
+      - { name: nombre, label: Nombre, type: string, required: true }
+      - { name: orden, label: Orden en la página, type: number, description: El número más chico aparece primero. }
+      - name: color
+        label: Color
+        type: select
+        required: true
+        options:
+          values: [coral, celeste, verde, rosa, violeta]
+      - name: redes
+        label: Redes sociales
+        type: object
+        list: true
+        fields:
+          - name: red
+            label: Red
+            type: select
+            required: true
+            options:
+              values:
+                - { value: instagram, label: Instagram }
+                - { value: youtube, label: YouTube }
+                - { value: tiktok, label: TikTok }
+                - { value: x, label: X }
+                - { value: web, label: Sitio web }
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern: { regex: '^https?://.+', message: Pegá el link completo, con https:// }
+      - name: videos
+        label: Videos
+        type: object
+        list: true
+        description: El orden de esta lista es el orden en la web.
+        fields:
+          - { name: titulo, label: Título, type: string, required: true }
+          - name: url
+            label: Link del video
+            type: string
+            required: true
+            description: YouTube, Instagram o TikTok (link completo, no vm.tiktok.com).
+            pattern:
+              regex: '^https?://(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com)/.+'
+              message: Tiene que ser un link de YouTube, Instagram o TikTok completo.
+          - name: formato
+            label: Formato
+            type: select
+            required: true
+            options:
+              values:
+                - { value: horizontal, label: Horizontal }
+                - { value: vertical, label: Vertical }
+          - { name: destacado, label: Destacado, type: boolean, description: Ocupa más lugar en la grilla. }
+          - name: portada
+            label: Portada
+            type: image
+            description: Recomendada para Instagram y TikTok. YouTube la toma solo.
+            options: { media: portadas }
+
+  - name: sitio
+    label: Datos del sitio
+    type: file
+    path: src/data/sitio.yml
+    operations: { create: false, delete: false }
+    fields:
+      - { name: nombre, label: Nombre, type: string, required: true }
+      - { name: subtitulo, label: Subtítulo, type: string, required: true }
+      - { name: instagram, label: Link de Instagram, type: string }
+      - { name: gmail, label: Gmail, type: string }
+      - { name: whatsappNumero, label: Número de WhatsApp, type: string, description: 'Con código de país y sin símbolos. Ejemplo para Argentina: 5491112345678.' }
+      - { name: whatsappMensaje, label: Mensaje inicial de WhatsApp, type: string }
+      - name: heroVideo
+        label: Video de fondo
+        type: file
+        description: MP4 sin audio, de 10 a 20 segundos, hasta 10 MB.
+        options: { media: videos }
+      - name: heroPoster
+        label: Imagen mientras carga el video
+        type: image
+        options: { media: portadas }

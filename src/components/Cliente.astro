@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BentoGrid from './BentoGrid.astro';
+import Icono from './Icono.astro';
+
+interface Props {
+  cliente: CollectionEntry<'clientes'>;
+}
+const { id, data } = Astro.props.cliente;
+const { nombre, color, redes, videos } = data;
+
+const etiquetas = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', x: 'X', web: 'Sitio web' };
+---
+
+<section id={id} aria-labelledby={`${id}-nombre`} style={`--cliente: var(--color-${color})`}>
+  <div class="h-1 w-8 bg-(--cliente)" aria-hidden="true"></div>
+  <h2 id={`${id}-nombre`} class="mt-2 text-4xl font-extrabold lg:text-6xl">{nombre}</h2>
+
+  {
+    redes.length > 0 && (
+      <ul class="mt-2 flex flex-wrap gap-1">
+        {redes.map(({ red, url }) => (
+          <li>
+            <a
+              class="inline-flex h-6 items-center gap-1 rounded-full border border-borde px-2 text-base transition-colors hover:border-(--cliente) hover:text-(--cliente)"
+              href={url}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${etiquetas[red]} de ${nombre}`}
+            >
+              <Icono nombre={red} />
+              {etiquetas[red]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    videos.length > 0 && (
+      <div class="mt-4">
+        <BentoGrid videos={videos} />
+      </div>
+    )
+  }
+</section>
